@@ -1,0 +1,39 @@
+# SpecSleep with higher residual penalty (secondary operating point)
+model_name: specsleep_lr_high
+display_name: SpecSleep-lr-high
+protocol: 2
+n_dev_subjects: 831
+n_epochs: 31
+seeds: [0, 1, 2, 3, 4]
+temperature5: 1.320392370223999
+scaler_file: configs/scalers/scaler_protocol2.json
+
+backbone:
+  cnn_channels: 64
+  gru_hidden: 128
+  gru_layers: 2
+  dropout: 0.18789238907349953
+  beat_emb_dim: 4
+  resp_channels: 64
+  use_resp: true
+
+bottleneck:
+  concept_dim: 5
+  residual_dim: 4
+  stage_hidden: 64
+  stage_dropout: 0.1
+  concept_loss_type: gaussian_nll
+
+loss:
+  lambda_c: 3.6000911929116097
+  lambda_r: 0.3020289640158664
+
+training:
+  lr: 0.0009519592150539824
+  weight_decay: 0.00013439487929407364
+  batch_size: 4
+  max_epochs: 60
+  patience: 10
+  grad_clip: 1.0
+  use_amp: true
+  class_weights: null

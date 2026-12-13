@@ -1,0 +1,46 @@
+# Fixed ECG beat detection, beat classification, windowing, and EEG concept parameters
+epoch_duration_sec: 30
+
+rpeak:
+  method: xqrs
+  chunked: true
+  chunk_duration_s: 300.0
+  chunk_overlap_s: 30.0
+  dedup_min_rr_s: 0.150
+  bandpass_low_hz: 0.5
+  bandpass_high_hz: 40.0
+  bandpass_order: 4
+  refine_window_s: 0.050
+
+beat_classification:
+  method: rule
+  p_premature: 0.85
+  r_pause: 1.20
+  c_corr: 0.80
+  q_threshold: 0.80
+  usable_min_coverage: 0.80
+  usable_min_hours: 4.0
+
+burden_groups:
+  low_max_pct: 1.0
+  mid_max_pct: 5.0
+
+token_window:
+  context_before_epochs: 2
+  context_after_epochs: 2
+  max_beats: 256
+  edr_fs_hz: 4.0
+  edr_window_samples: 600
+  edr_clip_bound: 5.0
+
+eeg_concepts:
+  welch_window_sec: 4.0
+  welch_overlap_frac: 0.5
+  artifact_ptp_median_mult: 10.0
+  artifact_std_median_mult: 0.01
+  bands_hz:
+    delta: [0.5, 4.0]
+    theta: [4.0, 8.0]
+    alpha: [8.0, 12.0]
+    sigma: [12.0, 15.0]
+    beta: [15.0, 30.0]

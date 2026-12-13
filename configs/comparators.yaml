@@ -1,0 +1,104 @@
+# Protocol 1 comparator models reported in Table II (class-weighted loss, no EDR branch)
+seeds: [0, 1, 2, 3, 4]
+
+models:
+  sl_ae:
+    display_name: SL-AE
+    n_epochs: 44
+    temperature4: 1.438973737138165
+    temperature5: 1.510982179387928
+    scaler_file: configs/scalers/scaler_protocol1.json
+    model_config:
+      cnn_channels: 96
+      gru_hidden: 192
+      gru_layers: 2
+      dropout: 0.2982067043054534
+      beat_emb_dim: 4
+      z_depth_dim: 1
+      z_rem_dim: 1
+      z_ect_dim: 2
+      z_res_dim: 8
+      decoder_hidden: 128
+      adv_hidden: 64
+      rr_window_len: 256
+      structured_latent: true
+      use_ord: true
+      use_decoder: true
+      use_adversary: true
+      use_ect: true
+      use_night_context: true
+      use_resp: false
+      resp_channels: 32
+
+  cnn_bigru:
+    display_name: CNN-BiGRU
+    n_epochs: 36
+    temperature4: 1.4645900950632516
+    temperature5: 1.4918652981415672
+    scaler_file: configs/scalers/scaler_protocol1.json
+    params:
+      cnn_channels: 96
+      gru_hidden: 192
+      dropout: 0.2982067043054534
+      batch_size: 4
+      lr: 0.00037598862403717806
+      weight_decay: 3.1181447807267665e-05
+
+  cnn_bigru_clean:
+    display_name: CNN-BiGRU-clean
+    n_epochs: 36
+    temperature4: 1.517850506132085
+    temperature5: 1.5002392406588545
+    scaler_file: configs/scalers/scaler_clean.json
+    params:
+      cnn_channels: 96
+      gru_hidden: 192
+      dropout: 0.2982067043054534
+      batch_size: 4
+      lr: 0.00037598862403717806
+      weight_decay: 3.1181447807267665e-05
+
+  ihr_cnn:
+    display_name: IHR-CNN
+    n_epochs: 24
+    temperature4: 1.4997812156386199
+    temperature5: 1.4744878318949708
+    params:
+      channels: 128
+      n_stacks: 3
+      dropout: 0.27251904582715114
+      batch_size: 4
+      lr: 0.0006012475424206629
+      weight_decay: 7.756770039235337e-05
+
+  ecg_cpc:
+    display_name: ECG-CPC
+    n_epochs: 24
+    temperature4: 1.6215737457769104
+    temperature5: 1.604023361416161
+    scaler_file: configs/scalers/scaler_ecgcpc.json
+    upstream_repo: github.com/AI4HealthUOL/ecg-fm-benchmarking
+    upstream_commit: 238409835ef55358a10bbc3459dfa9aaa91ad5e5
+    upstream_sha256: bc253edc6ac279ce2caec86d3c3a21b740e43735ca03be1dc7c50e630b0ad4cf
+    params:
+      proj_dim: 128
+      gru_hidden: 192
+      dropout: 0.1947715568559232
+      batch_size: 8
+      lr: 0.0007930227840723103
+      weight_decay: 9.992212195594566e-05
+
+  hrv_lgbm:
+    display_name: HRV-LGBM
+    n_estimators_4: 454
+    n_estimators_5: 489
+    temperature4: 1.0641008733623598
+    temperature5: 1.0605105582924905
+    params:
+      colsample_bytree: 0.9306341209673543
+      learning_rate: 0.014743362651640399
+      max_depth: -1
+      min_child_samples: 135
+      num_leaves: 125
+      reg_lambda: 0.045566719139214756
+      subsample: 0.7826469126125251

@@ -1,0 +1,38 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Datasets, checkpoints, predictions, and generated outputs
+/data/
+/checkpoints/
+/outputs/
+/logs/
+*.edf
+*.rec
+*.mat
+*.hea
+*.dat
+*.arousal
+*.npz
+*.npy
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.h5
+*.hdf5
+*.tar.gz
+*.zip
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

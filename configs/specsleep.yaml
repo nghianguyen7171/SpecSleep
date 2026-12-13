@@ -1,0 +1,39 @@
+# SpecSleep (primary operating point)
+model_name: specsleep
+display_name: SpecSleep
+protocol: 2
+n_dev_subjects: 831
+n_epochs: 33
+seeds: [0, 1, 2, 3, 4]
+temperature5: 1.3198739290237427
+scaler_file: configs/scalers/scaler_protocol2.json
+
+backbone:
+  cnn_channels: 64
+  gru_hidden: 128
+  gru_layers: 2
+  dropout: 0.18789238907349953
+  beat_emb_dim: 4
+  resp_channels: 64
+  use_resp: true
+
+bottleneck:
+  concept_dim: 5
+  residual_dim: 4
+  stage_hidden: 64
+  stage_dropout: 0.1
+  concept_loss_type: gaussian_nll
+
+loss:
+  lambda_c: 3.9656750817710114
+  lambda_r: 0.007013219779945793
+
+training:
+  lr: 0.0006032942364042932
+  weight_decay: 0.00013439487929407364
+  batch_size: 4
+  max_epochs: 60
+  patience: 10
+  grad_clip: 1.0
+  use_amp: true
+  class_weights: null

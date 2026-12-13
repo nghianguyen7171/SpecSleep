@@ -1,0 +1,28 @@
+# Matched-input baseline: CNN-BiGRU+EDR (no concept bottleneck)
+model_name: cnn_bigru_edr
+display_name: CNN-BiGRU+EDR
+protocol: 2
+n_dev_subjects: 831
+n_epochs: 23
+seeds: [0, 1, 2, 3, 4]
+temperature5: 1.3459901809692383
+scaler_file: configs/scalers/scaler_protocol2.json
+
+backbone:
+  cnn_channels: 64
+  gru_hidden: 128
+  gru_layers: 2
+  dropout: 0.18789238907349953
+  beat_emb_dim: 4
+  resp_channels: 64
+  use_resp: true
+
+training:
+  lr: 0.0006014134070290894
+  weight_decay: 0.00013439487929407364
+  batch_size: 4
+  max_epochs: 60
+  patience: 10
+  grad_clip: 1.0
+  use_amp: true
+  class_weights: null

@@ -1,0 +1,52 @@
+# Table IV ablation variants around SpecSleep-lr-high (5-fold CV, seeds 0-2, CinC dev n=831)
+base_config: configs/specsleep_lr_high.yaml
+seeds: [0, 1, 2]
+folds: [0, 1, 2, 3, 4]
+
+variants:
+  no_eeg:
+    code: A1
+    display_name: No-EEG (A1)
+    description: Remove EEG concept supervision (lambda_c = 0; 5-d free latent)
+    overrides:
+      loss:
+        lambda_c: 0.0
+  no_edr:
+    code: A2
+    display_name: No-EDR (A2)
+    description: Remove ECG-derived respiration branch (beat tokens only)
+    overrides:
+      backbone:
+        use_resp: false
+  no_residual:
+    code: A3
+    display_name: No-residual (A3)
+    description: Remove residual channel (residual_dim = 0)
+    overrides:
+      bottleneck:
+        residual_dim: 0
+      loss:
+        lambda_r: 0.0
+  free_residual:
+    code: A4
+    display_name: Free-residual (A4)
+    description: Unpenalized 16-d residual channel (residual_dim = 16, lambda_r = 0)
+    overrides:
+      bottleneck:
+        residual_dim: 16
+      loss:
+        lambda_r: 0.0
+  delta_only:
+    code: A5
+    display_name: Delta-only (A5)
+    description: Single delta-band concept only (concept_dim = 1)
+    overrides:
+      bottleneck:
+        concept_dim: 1
+  mse:
+    code: A6
+    display_name: MSE (A6)
+    description: Masked MSE concept loss instead of heteroscedastic Gaussian NLL
+    overrides:
+      bottleneck:
+        concept_loss_type: mse

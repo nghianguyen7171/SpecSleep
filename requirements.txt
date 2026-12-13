@@ -1,0 +1,20 @@
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1+cu121
+numpy==2.4.6
+scipy==1.17.1
+pandas==2.3.3
+scikit-learn==1.9.1
+lightgbm==4.7.0
+wfdb==5.7.0
+neurokit2==0.3.0
+mne==1.13.2
+PyYAML==6.0.4
+matplotlib==3.11.2
+seaborn==0.13.2
+cnsplots==0.8.0
+openpyxl==3.1.5
+h5py==3.16.0
+pillow==13.0.0
+tqdm==4.70.1
+einops==0.8.2
+omegaconf==2.3.1
