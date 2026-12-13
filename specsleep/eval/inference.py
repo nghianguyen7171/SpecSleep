@@ -179,6 +179,8 @@ def infer_record_protocol2(
     device: torch.device,
     oracle_concepts: np.ndarray | None = None,
     oracle_mask: np.ndarray | None = None,
+    compute_ig: bool = False,
+    ig_steps: int = 32,
 ) -> dict[str, np.ndarray]:
     """Run calibrated inference for one recording and one Protocol 2 model."""
     x_cont, beat_type = scaler.transform_window(rec_inputs["X"], rec_inputs["mask"])
@@ -264,6 +266,7 @@ def infer_record_protocol2(
                     .numpy()
                 )
                 p5_or = apply_temperature(or_l5, temp5).astype(np.float32)
+                result["probs5_oracle"] = p5_or
                 result["probs4_oracle"] = collapse_probs_5_to_4_np(p5_or).astype(np.float32)
 
                 p4_by_band = np.empty((k_dim, n_ep, 4), dtype=np.float32)
@@ -283,6 +286,14 @@ def infer_record_protocol2(
                         apply_temperature(or_b_l5, temp5)
                     ).astype(np.float32)
                 result["probs4_oracle_by_band"] = p4_by_band
+
+    if is_cbm and compute_ig:
+        assert isinstance(model, SpecSleepModel)
+        ig_out = model.compute_mu_delta_ig(batch, n_steps=int(ig_steps))
+        assert ig_out["g_k"] is not None
+        result["g_k"] = ig_out["g_k"].squeeze(0).float().cpu().numpy().astype(np.float32)
+        if ig_out["g_resp"] is not None:
+            result["g_resp"] = ig_out["g_resp"].squeeze(0).float().cpu().numpy().astype(np.float32)
     return result
 
 

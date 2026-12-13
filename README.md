@@ -70,15 +70,18 @@ python scripts/02_train.py --mode cv --model specsleep --folds 0 --seeds 0 --max
 
 ## Evaluation From Pretrained Checkpoints
 
-Download the checkpoint archives attached to the GitHub Release and extract them into `checkpoints/`:
+Protocol 1 comparators correspond to the comparators developed under the first protocol in the paper; Protocol 2 denotes SpecSleep, SpecSleep-λr↑ and CNN-BiGRU+EDR.
+
+Download the checkpoint and OOF archives attached to the GitHub Release and extract them into `checkpoints/`:
 
 ```bash
 tar -xzf specsleep_checkpoints_protocol2.tar.gz -C checkpoints/
 tar -xzf specsleep_checkpoints_comparators.tar.gz -C checkpoints/
 tar -xzf specsleep_ablation_oof.tar.gz -C checkpoints/
+tar -xzf specsleep_dev_oof_tradeoff.tar.gz -C checkpoints/
 ```
 
-Run evaluation across all five test cohorts and generate all tables and figures:
+Run evaluation across all five test cohorts and generate all tables, figures, and Fig. 1 data panels:
 
 ```bash
 # Evaluate Protocol 2 models, Protocol 1 comparators, and Table IV ablations
@@ -93,9 +96,17 @@ python scripts/03_evaluate.py \
 # Generate Tables I-IV and Supplementary Table S1 (.csv and .tex)
 python scripts/04_make_tables.py --data-dir data --output-dir outputs
 
-# Generate Figures 2-4 and Supplementary Figure S1 (.pdf and .png)
-python scripts/05_make_figures.py --output-dir outputs
+# Generate Fig. 1(a, c) data panels, Fig. 2(a-d), Fig. 3(a-d), Fig. 4(a-d), and Supplementary Fig. S1
+python scripts/05_make_figures.py \
+    --data-dir data \
+    --checkpoint-dir checkpoints \
+    --output-dir outputs \
+    --ablation-oof-dir checkpoints/ablation_oof
 ```
+
+### Illustrative Night Selection
+
+Illustrative recordings are selected deterministically from the CinC 2018 internal test cohort (`n=147`) using `specsleep` seed 0: within each ectopic burden stratum (`low` < 1%, `high` >= 5%), the script selects the recording whose four-class $\kappa_4$ is closest to the stratum median (lexicographic tie-break on public record ID). This yields public CinC 2018 recordings `tr03-0256` (low ectopic burden, 0.19%, $\kappa_4 = 0.572$) and `tr10-0704` (high ectopic burden, 6.11%, $\kappa_4 = 0.450$). Recording `tr10-0704` is used for Fig. 1(a), Fig. 1(c1-c4), Fig. 3(d), and Fig. 4(d) (as `tr03-0256` contains zero N3 epochs), while both `tr03-0256` and `tr10-0704` are shown in Fig. 1(c5). For the 150 s window panels (Fig. 1(a1-a6) and Fig. 1(c5)), the script selects the first N2 window with zero unknown beats and at least one ectopic beat (`tr10-0704` epoch 95; `tr03-0256` epoch 149). For the 60 min intervention window (Fig. 1(c4) and Fig. 4(d)), the script selects the N2-to-N3 transition entering the longest N3 bout (`tr10-0704` epoch 528, window `[468, 588)`). All exported plots remain strictly anonymous (no record identifiers are drawn on figures).
 
 ## Command to Paper Mapping
 
@@ -110,9 +121,11 @@ python scripts/05_make_figures.py --output-dir outputs
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tab_hyp_compact.{csv,tex}` | Table III |
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tab_ablation.{csv,tex}` | Table IV |
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tabS1_secondary.{csv,tex}` | Supplementary Table S1 |
-| `scripts/05_make_figures.py` | `outputs/paper_figures/fig2_staging.{pdf,png}` | Fig. 2(a, b) |
-| `scripts/05_make_figures.py` | `outputs/paper_figures/fig3_concepts.{pdf,png}` | Fig. 3(a-c) |
-| `scripts/05_make_figures.py` | `outputs/paper_figures/fig4_faithfulness.{pdf,png}` | Fig. 4(a, b) |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{a1_ecg,a2_tachogram,a3_tokens,a4_edr,a5_eeg,a6_welch,a7_concepts_night}.{pdf,png}` | Fig. 1(a) data panels |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{c1_hypnogram,c2_delta,c3_concepts,c4_intervention,c5_gk}.{pdf,png}` | Fig. 1(c) data panels |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig2_staging.{pdf,png}` | Fig. 2(a-d) |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig3_concepts.{pdf,png}` | Fig. 3(a-d) |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig4_faithfulness.{pdf,png}` | Fig. 4(a-d) |
 | `scripts/05_make_figures.py` | `outputs/paper_figures/figS1_burden.{pdf,png}` | Supplementary Fig. S1 |
 
 ## Hardware and Estimated Runtime

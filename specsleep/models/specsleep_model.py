@@ -286,3 +286,122 @@ class SpecSleepModel(nn.Module):
         l_res = compute_residual_l2_loss(outputs["r_prime"], epoch_mask=epoch_mask)
         total = l_cls + float(lambda_c) * l_concept + float(lambda_r) * l_res
         return {"loss": total, "loss_cls": l_cls, "loss_concept": l_concept, "loss_res": l_res}
+
+    def _encode_from_beat_features(
+        self,
+        feat: torch.Tensor,
+        beat_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Run beat-window encoder layers from continuous ``[x_safe, bt_emb]`` features."""
+        enc = self.backbone.epoch_encoder
+        bsz, n_ep, n_beats, _ = feat.shape
+        m = beat_mask.unsqueeze(-1).to(dtype=feat.dtype)
+        x = feat * m
+
+        x_flat = x.reshape(bsz * n_ep, n_beats, -1).transpose(1, 2)
+        h = enc.conv1(x_flat)
+        h = enc.conv2(h)
+        h = enc.conv3(h)
+
+        m_flat = beat_mask.reshape(bsz * n_ep, 1, n_beats).to(dtype=h.dtype)
+        m_ds = F.max_pool1d(m_flat, kernel_size=8, stride=8) > 0.5
+        m_ds_f = m_ds.to(dtype=h.dtype)
+
+        denom = m_ds_f.sum(dim=-1).clamp(min=1.0)
+        mean_pool = (h * m_ds_f).sum(dim=-1) / denom
+
+        has_any = m_ds_f.sum(dim=-1) > 0.5
+        h_masked = h.masked_fill(~m_ds, -1e4)
+        max_pool = h_masked.max(dim=-1).values
+        max_pool = torch.where(has_any, max_pool, torch.zeros_like(max_pool))
+
+        pooled = torch.cat([mean_pool, max_pool], dim=-1)
+        out = enc.proj(pooled)
+        return out.reshape(bsz, n_ep, enc.out_dim)
+
+    def compute_mu_delta_ig(
+        self,
+        batch: Mapping[str, Any],
+        *,
+        n_steps: int = IG_DEFAULT_STEPS,
+        epoch_indices: torch.Tensor | None = None,
+    ) -> dict[str, torch.Tensor | None]:
+        """Compute Integrated Gradients of ``mu_delta`` wrt beat tokens and ``r_t``.
+
+        Uses the zero-padded beat token (``x_cont = 0, beat_emb = 0``) and zero
+        respiratory signal (``r_t = 0``) as the baseline. Returns ``g_k`` of shape
+        ``(B, T, 256)`` (strictly zeroed at padded beat positions) and ``g_resp``
+        of shape ``(B, T, 600)`` (or ``None`` when ``use_resp=False``).
+        """
+        if n_steps < 1:
+            raise ValueError(f"n_steps must be >= 1, got {n_steps}")
+
+        was_training = self.training
+        self.eval()
+        try:
+            x_cont = batch["x_cont"]
+            beat_type = batch["beat_type"]
+            beat_mask = batch["beat_mask"]
+            lengths = batch["lengths"]
+
+            with torch.no_grad():
+                x_safe = torch.clamp(x_cont, min=-50.0, max=50.0)
+                bt_emb = self.backbone.epoch_encoder.beat_emb(beat_type)
+                feat = torch.cat([x_safe, bt_emb], dim=-1)
+                m_f = beat_mask.unsqueeze(-1).to(dtype=feat.dtype)
+                feat = (feat * m_f).detach()
+
+                r_t_base: torch.Tensor | None = None
+                if self.backbone.resp_encoder is not None:
+                    r_t_base = torch.clamp(batch["r_t"], min=-10.0, max=10.0).detach()
+
+            grad_feat_accum = torch.zeros_like(feat)
+            grad_resp_accum = torch.zeros_like(r_t_base) if r_t_base is not None else None
+
+            with torch.backends.cudnn.flags(enabled=False):
+                for step in range(n_steps):
+                    alpha = (float(step) + 0.5) / float(n_steps)
+                    feat_s = (alpha * feat).detach().requires_grad_(True)
+                    beat_emb = self._encode_from_beat_features(feat_s, beat_mask)
+
+                    if r_t_base is not None and self.backbone.resp_encoder is not None:
+                        r_s = (alpha * r_t_base).detach().requires_grad_(True)
+                        resp_emb = self.backbone.resp_encoder(r_s)
+                        ep_emb = torch.cat([beat_emb, resp_emb], dim=-1)
+                    else:
+                        r_s = None
+                        ep_emb = beat_emb
+
+                    h_t = self.backbone.encode_sequence(ep_emb, lengths)
+                    mu = self.concept_mu_head(h_t)
+                    mu_delta = mu[..., 0]
+
+                    if epoch_indices is not None:
+                        target = mu_delta[:, epoch_indices].sum()
+                    elif "epoch_mask" in batch:
+                        target = mu_delta[batch["epoch_mask"].bool()].sum()
+                    else:
+                        target = mu_delta.sum()
+
+                    if r_s is not None:
+                        grad_f, grad_r = torch.autograd.grad(
+                            target, (feat_s, r_s), retain_graph=False
+                        )
+                        grad_feat_accum = grad_feat_accum + grad_f.detach()
+                        assert grad_resp_accum is not None
+                        grad_resp_accum = grad_resp_accum + grad_r.detach()
+                    else:
+                        (grad_f,) = torch.autograd.grad(target, feat_s, retain_graph=False)
+                        grad_feat_accum = grad_feat_accum + grad_f.detach()
+
+            g_k = (feat * (grad_feat_accum / float(n_steps))).sum(dim=-1)
+            g_k = (g_k * beat_mask.to(dtype=g_k.dtype)).detach()
+
+            g_resp: torch.Tensor | None = None
+            if r_t_base is not None and grad_resp_accum is not None:
+                g_resp = (r_t_base * (grad_resp_accum / float(n_steps))).detach()
+
+            return {"g_k": g_k, "g_resp": g_resp}
+        finally:
+            if was_training:
+                self.train()
