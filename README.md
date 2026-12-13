@@ -3,7 +3,7 @@
 Official code repository to reproduce the experiments, tables, and figures of:
 
 > **SpecSleep: Interpretable Sleep Staging From Single-Lead ECG Through EEG-Distilled Spectral Concepts**  
-> Trong-Nghia Nguyen and Thien Van Luong  
+> Trong-Nghia Nguyen, Van-Thong Huynh, Hong-Hai Nguyen, and Thien Van Luong  
 > *IEEE Journal of Biomedical and Health Informatics* (submitted, 2026)
 
 ## Overview
@@ -106,7 +106,7 @@ python scripts/05_make_figures.py \
 
 ### Illustrative Night Selection
 
-Illustrative recordings are selected deterministically from the CinC 2018 internal test cohort (`n=147`) using `specsleep` seed 0: within each ectopic burden stratum (`low` < 1%, `high` >= 5%), the script selects the recording whose four-class $\kappa_4$ is closest to the stratum median (lexicographic tie-break on public record ID). This yields public CinC 2018 recordings `tr03-0256` (low ectopic burden, 0.19%, $\kappa_4 = 0.572$) and `tr10-0704` (high ectopic burden, 6.11%, $\kappa_4 = 0.450$). Recording `tr10-0704` is used for Fig. 1(a), Fig. 1(c1-c4), Fig. 3(d), and Fig. 4(d) (as `tr03-0256` contains zero N3 epochs), while both `tr03-0256` and `tr10-0704` are shown in Fig. 1(c5). For the 150 s window panels (Fig. 1(a1-a6) and Fig. 1(c5)), the script selects the first N2 window with zero unknown beats and at least one ectopic beat (`tr10-0704` epoch 95; `tr03-0256` epoch 149). For the 60 min intervention window (Fig. 1(c4) and Fig. 4(d)), the script selects the N2-to-N3 transition entering the longest N3 bout (`tr10-0704` epoch 528, window `[468, 588)`). All exported plots remain strictly anonymous (no record identifiers are drawn on figures).
+Illustrative recordings are selected deterministically from the CinC 2018 internal test cohort (`n=147`) using `specsleep` seed 0: within each ectopic burden stratum (`low` < 1%, `high` >= 5%), the script selects the recording whose four-class $\kappa_4$ is closest to the stratum median (lexicographic tie-break on public record ID). This yields public CinC 2018 recordings `tr03-0256` (low ectopic burden, 0.19%, $\kappa_4 = 0.572$) and `tr10-0704` (high ectopic burden, 6.11%, $\kappa_4 = 0.450$). Recording `tr10-0704` is used for Fig. 1(a), Fig. 1(c), Fig. 3(d), and Fig. 4(d) (as `tr03-0256` contains zero N3 epochs), while `tr03-0256` is additionally exported in the diagnostic beat-attribution panel (`c5_gk`, not shown in the paper). For the 150 s window panels (Fig. 1(a) and the additional diagnostic panels `a5_eeg`, `a6_welch`, `c5_gk`), the script selects the first N2 window with zero unknown beats and at least one ectopic beat (`tr10-0704` epoch 95; `tr03-0256` epoch 149). For the 60 min intervention window (Fig. 4(d) and the standalone diagnostic panel `c4_intervention`), the script selects the N2-to-N3 transition entering the longest N3 bout (`tr10-0704` epoch 528, window `[468, 588)`). All exported plots remain strictly anonymous (no record identifiers are drawn on figures).
 
 ## Command to Paper Mapping
 
@@ -121,8 +121,9 @@ Illustrative recordings are selected deterministically from the CinC 2018 intern
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tab_hyp_compact.{csv,tex}` | Table III |
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tab_ablation.{csv,tex}` | Table IV |
 | `scripts/04_make_tables.py` | `outputs/paper_tables/tabS1_secondary.{csv,tex}` | Supplementary Table S1 |
-| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{a1_ecg,a2_tachogram,a3_tokens,a4_edr,a5_eeg,a6_welch,a7_concepts_night}.{pdf,png}` | Fig. 1(a) data panels |
-| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{c1_hypnogram,c2_delta,c3_concepts,c4_intervention,c5_gk}.{pdf,png}` | Fig. 1(c) data panels |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{a1_ecg,a2_tachogram,a3_tokens,a4_edr}.{pdf,png}` | Fig. 1(a) data panels |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{c1_hypnogram,c2_delta}.{pdf,png}` | Fig. 1(c) data panels |
+| `scripts/05_make_figures.py` | `outputs/paper_figures/fig1_panels/{a5_eeg,a6_welch,a7_concepts_night,c3_concepts,c4_intervention,c5_gk}.{pdf,png}` | Additional diagnostic panels (not shown in the paper) |
 | `scripts/05_make_figures.py` | `outputs/paper_figures/fig2_staging.{pdf,png}` | Fig. 2(a-d) |
 | `scripts/05_make_figures.py` | `outputs/paper_figures/fig3_concepts.{pdf,png}` | Fig. 3(a-d) |
 | `scripts/05_make_figures.py` | `outputs/paper_figures/fig4_faithfulness.{pdf,png}` | Fig. 4(a-d) |
@@ -145,7 +146,7 @@ All experiments were run on a single workstation with an NVIDIA RTX 3060 (12 GB 
 ```bibtex
 @article{nguyen2026specsleep,
   title   = {SpecSleep: Interpretable Sleep Staging From Single-Lead ECG Through EEG-Distilled Spectral Concepts},
-  author  = {Nguyen, Trong-Nghia and Luong, Thien Van},
+  author  = {Nguyen, Trong-Nghia and Huynh, Van-Thong and Nguyen, Hong-Hai and Luong, Thien Van},
   journal = {IEEE Journal of Biomedical and Health Informatics},
   year    = {2026},
   note    = {Submitted}
@@ -159,4 +160,4 @@ This project is released under the MIT License (see [LICENSE](LICENSE)).
 ## Contact
 
 For questions regarding the paper or code, please contact the corresponding author:  
-Thien Van Luong (`thienlv@neu.edu.vn`), Business AI Lab, College of Technology, National Economics University, Hanoi, Vietnam.
+Thien Van Luong (thienlv@neu.edu.vn), Business AI Lab, Faculty of Data Science and Artificial Intelligence, College of Technology, National Economics University, Hanoi 11600, Vietnam.
