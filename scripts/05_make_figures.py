@@ -555,7 +555,7 @@ def plot_fig1_panels(
     ax.set_ylim(ymin_e - pad_e, ymax_e + pad_e)
     ax.set_yticks([-4, 0, 2])
     ax.set_xlabel("Time (s)", fontsize=FONT_SIZE_LABEL_PT, labelpad=1.0)
-    ax.set_ylabel(r"EDR ($r_t$)", fontsize=FONT_SIZE_LABEL_PT, labelpad=1.2, y=0.32)
+    ax.set_ylabel(r"EDR ($s_t$)", fontsize=FONT_SIZE_LABEL_PT, labelpad=1.2, y=0.32)
     _save_pair(fig, out_dir, "a4_edr", tight=False)
     written.append("a4_edr")
 
